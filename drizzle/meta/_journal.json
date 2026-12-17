@@ -36,6 +36,13 @@
       "when": 1791437728233,
       "tag": "0004_payouts",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1791517232945,
+      "tag": "0005_gcash_payouts",
+      "breakpoints": true
     }
   ]
 }

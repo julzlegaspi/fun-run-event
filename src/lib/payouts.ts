@@ -2,8 +2,9 @@
 // Like src/lib/events.ts, this module must never import "@/db".
 //
 // Registrations are paid into the platform's HitPay account. After an event,
-// an admin releases the organizer's share (paid orders minus the commission
-// snapshotted on each order) as one HitPay transfer to their bank.
+// an admin sends the organizer's share (paid orders minus the commission
+// snapshotted on each order) to their GCash by hand, then records it here
+// with the GCash reference number.
 
 export const PAYOUT_STATUSES = [
   "processing",
@@ -32,18 +33,29 @@ export function parsePercent(value: string) {
   return bps <= MAX_COMMISSION_BPS ? bps : undefined;
 }
 
+// Any common way of writing a PH mobile number ("0917 123 4567",
+// "+63 917-123-4567", "9171234567") as "09171234567"; undefined otherwise.
+export function normalizeGcashNumber(input: string) {
+  const digits = input.trim().replace(/[\s()-]/g, "");
+  const match = digits.match(/^(?:\+?63|0)?(9\d{9})$/);
+  return match ? `0${match[1]}` : undefined;
+}
+
+// "09171234567" -> "0917 123 4567".
+export function formatGcashNumber(number: string) {
+  return `${number.slice(0, 4)} ${number.slice(4, 7)} ${number.slice(7)}`;
+}
+
+// Masked: the event form shows co-organizers' accounts to each other.
 export type PayoutAccount = {
   id: string;
   holderName: string;
-  bankName: string;
-  accountLast4: string;
+  gcashLast4: string;
 };
 
 export function payoutAccountLabel(account: PayoutAccount) {
-  return `${account.holderName} · ${account.bankName} ••${account.accountLast4}`;
+  return `${account.holderName} · GCash ••${account.gcashLast4}`;
 }
-
-export type Bank = { value: string; label: string };
 
 // One event's takings and what's still owed to its organizer.
 export type EventBalance = {
@@ -54,10 +66,10 @@ export type EventBalance = {
   gross: number; // paid orders
   commission: number;
   net: number; // gross - commission
-  paidOut: number; // payouts processing or paid
+  paidOut: number; // payouts recorded as paid
   balance: number; // net - paidOut
-  processing: boolean;
   payoutAccount?: PayoutAccount;
+  gcashNumber?: string; // full number, for the admin sending the money
   ended: boolean;
   available: boolean; // admins can release it now
 };
@@ -68,8 +80,7 @@ export type PayoutRow = {
   amount: number;
   status: PayoutStatus;
   account: string; // payoutAccountLabel at the time of the payout
-  failureReason?: string;
-  unconfirmed: boolean; // processing with no HitPay transfer id
+  reference?: string; // GCash reference number
   createdAt: string;
   paidAt?: string;
 };
@@ -78,7 +89,7 @@ export const payoutStatusLabel: Record<PayoutStatus, string> = {
   processing: "Processing",
   paid: "Paid",
   failed: "Failed",
-  canceled: "Canceled",
+  canceled: "Undone",
 };
 
 export const payoutStatusBadge: Record<PayoutStatus, string> = {

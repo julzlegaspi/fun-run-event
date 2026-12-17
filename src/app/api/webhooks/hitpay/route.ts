@@ -1,6 +1,5 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 
-import { applyTransferStatus } from "@/db/queries/payouts";
 import {
   applyPaymentStatus,
   getOrderPayment,
@@ -17,8 +16,6 @@ type PaymentEvent = {
   referenceNumber?: string;
   status?: string;
   amount?: string;
-  // Organizer payout status (`transfer.*` events).
-  transfer?: { id: string; status: string };
 };
 
 const STATUSES: PaymentRequestStatus[] = [
@@ -36,9 +33,6 @@ function parseJson(raw: string, request: Request): PaymentEvent | null {
     return null;
   const object = request.headers.get("hitpay-event-object");
   const body = JSON.parse(raw);
-  if (object === "transfer" && typeof body.id === "string") {
-    return { transfer: { id: body.id, status: String(body.status) } };
-  }
   if (object && object !== "payment_request") return {};
 
   return {
@@ -95,11 +89,6 @@ export async function POST(request: Request) {
   }
   if (!event) {
     return Response.json({ error: "Invalid signature" }, { status: 401 });
-  }
-
-  if (event.transfer) {
-    await applyTransferStatus(event.transfer.id, event.transfer.status);
-    return Response.json({ received: true });
   }
 
   const status = STATUSES.find((s) => s === event.status);

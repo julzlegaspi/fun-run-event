@@ -12,8 +12,7 @@ import {
   getPayoutHistory,
 } from "@/db/queries/payouts";
 import { isAdmin } from "@/lib/dashboard";
-import { getPhBanks, HitPayError } from "@/lib/hitpay";
-import { formatPercent, payoutAccountLabel } from "@/lib/payouts";
+import { formatGcashNumber, formatPercent } from "@/lib/payouts";
 import { requireOrganizer } from "@/lib/session";
 
 export const metadata: Metadata = {
@@ -23,26 +22,11 @@ export const metadata: Metadata = {
 
 const card = "rounded-xl border border-line bg-surface p-5 shadow-card sm:p-6";
 
-async function loadBanks() {
-  try {
-    return { banks: (await getPhBanks()).banks };
-  } catch (error) {
-    if (!(error instanceof HitPayError)) console.error(error);
-    return {
-      error:
-        error instanceof HitPayError
-          ? error.message
-          : "We couldn't load the bank list. Try again in a moment.",
-    };
-  }
-}
-
 export default async function PayoutsPage() {
   const { user } = await requireOrganizer("/dashboard/payouts");
   const eventIds = (await getManagedEvents(user)).map((e) => e.id);
-  const [account, bankList, balances, history] = await Promise.all([
+  const [account, balances, history] = await Promise.all([
     getPayoutAccount(user.id),
-    loadBanks(),
     getEventBalances(eventIds),
     getPayoutHistory(eventIds),
   ]);
@@ -51,9 +35,9 @@ export default async function PayoutsPage() {
     <>
       <PageHeader eyebrow="Organizer" title="Payouts" crumb="Dashboard">
         <p>
-          Fun Run collects registrations and transfers your takings, less the
+          Fun Run collects registrations and sends your takings, less the
           platform commission (usually {formatPercent(defaultCommissionBps())}),
-          to your bank after race day.
+          to your GCash after race day.
         </p>
       </PageHeader>
 
@@ -68,24 +52,17 @@ export default async function PayoutsPage() {
 
         <section className={card} aria-labelledby="account-heading">
           <h2 id="account-heading" className="mb-1 text-xl md:text-2xl">
-            Payout account
+            GCash account
           </h2>
           <p className="meta mb-5">
             {account
-              ? `Payouts go to ${payoutAccountLabel(account)}. Saving new details replaces it.`
-              : "Add the Philippine bank account your payouts should go to."}
+              ? `Payouts go to ${account.holderName} · ${formatGcashNumber(account.gcashNumber)}.`
+              : "Add the GCash number your payouts should go to."}
           </p>
-          {bankList.banks ? (
-            <PayoutAccountForm
-              banks={bankList.banks}
-              email={user.email}
-              replacing={Boolean(account)}
-            />
-          ) : (
-            <p role="alert" className="text-sm text-danger">
-              {bankList.error}
-            </p>
-          )}
+          <PayoutAccountForm
+            holderName={account?.holderName}
+            gcashNumber={account?.gcashNumber}
+          />
         </section>
 
         <section className={card} aria-labelledby="balances-heading">

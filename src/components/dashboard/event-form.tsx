@@ -189,14 +189,14 @@ export function EventForm({
           Payouts
         </h2>
         <p className="meta mb-5">
-          Registrations are collected by Fun Run. After race day we transfer
-          the takings, less the platform commission, to this account.
+          Registrations are collected by Fun Run. After race day we send the
+          takings, less the platform commission, to this GCash account.
         </p>
         <div className="grid gap-4 sm:grid-cols-2">
           {payoutAccounts.length ? (
             <FormField
               name="payoutAccountId"
-              label="Payout account"
+              label="GCash account"
               options={[
                 { value: "", label: "Not set" },
                 ...payoutAccounts.map((a) => ({ value: a.id, label: payoutAccountLabel(a) })),
@@ -206,9 +206,9 @@ export function EventForm({
             />
           ) : (
             <p className="meta sm:col-span-2">
-              No payout account yet.{" "}
+              No GCash account yet.{" "}
               <Link href="/dashboard/payouts" className="link">
-                Add your bank details
+                Add your GCash number
               </Link>{" "}
               to get paid; sales are held until you do.
             </p>

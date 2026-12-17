@@ -24,14 +24,14 @@ export default async function ReleasePayoutsPage() {
     getEventBalances(),
     getPayoutHistory(),
   ]);
-  const owing = balances.filter((b) => b.balance >= 1 || b.processing);
+  const owing = balances.filter((b) => b.balance >= 1);
 
   return (
     <>
       <PageHeader eyebrow="Admin" title="Release payouts" crumb="Payouts">
         <p>
-          Each payout is a HitPay transfer from the platform&apos;s PHP balance.
-          Make sure it covers the total before releasing.
+          Send each amount to the organizer&apos;s GCash number, then mark it
+          paid here with the reference number from the GCash receipt.
         </p>
       </PageHeader>
 
@@ -42,6 +42,7 @@ export default async function ReleasePayoutsPage() {
           </h2>
           <BalancesTable
             balances={owing}
+            showNumbers
             action={(b) =>
               b.available ? <ReleasePayoutForm eventId={b.eventId} amount={b.balance} /> : null
             }
@@ -52,7 +53,7 @@ export default async function ReleasePayoutsPage() {
           <h2 id="history-heading" className="mb-5 text-xl md:text-2xl">
             Recent payouts
           </h2>
-          <PayoutHistory payouts={history} canResolve />
+          <PayoutHistory payouts={history} canCancel />
         </section>
       </div>
     </>

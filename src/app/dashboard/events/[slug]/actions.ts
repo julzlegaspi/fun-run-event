@@ -257,7 +257,7 @@ async function payoutSettings(
   const accounts = await getPayoutAccounts(organizerIds);
   const accountId = draft.payoutAccountId ?? null;
   if (accountId && !accounts.some((a) => a.id === accountId)) {
-    return { error: { payoutAccountId: "Choose one of the organizers' payout accounts." } };
+    return { error: { payoutAccountId: "Choose one of the organizers' GCash accounts." } };
   }
   if (!admin) return { settings: { payoutAccountId: accountId, commissionBps: currentBps } };
 

@@ -17,30 +17,36 @@ import { events } from "./events";
 
 export const payoutStatus = pgEnum("payout_status", PAYOUT_STATUSES);
 
-// An organizer's bank account, saved in HitPay as a transfer beneficiary.
-// HitPay holds the full account number; we keep the last four for display.
-export const payoutAccounts = pgTable("payout_accounts", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  userId: text("user_id")
-    .notNull()
-    .unique()
-    .references(() => user.id, { onDelete: "cascade" }),
-  holderName: text("holder_name").notNull(),
-  bankCode: text("bank_code").notNull(),
-  bankName: text("bank_name").notNull(),
-  accountLast4: text("account_last4").notNull(),
-  hitpayBeneficiaryId: text("hitpay_beneficiary_id").notNull(),
-  createdAt: timestamp("created_at", { withTimezone: true })
-    .defaultNow()
-    .notNull(),
-  updatedAt: timestamp("updated_at", { withTimezone: true })
-    .defaultNow()
-    .$onUpdate(() => new Date())
-    .notNull(),
-});
+// An organizer's GCash account. The full number is kept: an admin sends the
+// money to it by hand.
+export const payoutAccounts = pgTable(
+  "payout_accounts",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: text("user_id")
+      .notNull()
+      .unique()
+      .references(() => user.id, { onDelete: "cascade" }),
+    holderName: text("holder_name").notNull(),
+    gcashNumber: text("gcash_number").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .defaultNow()
+      .$onUpdate(() => new Date())
+      .notNull(),
+  },
+  (table) => [
+    check(
+      "payout_accounts_gcash_number_check",
+      sql`${table.gcashNumber} ~ '^09[0-9]{9}$'`,
+    ),
+  ],
+);
 
-// One HitPay transfer of an event's takings to its payout account. Amounts
-// are whole PHP and fixed when the payout starts.
+// One GCash transfer of an event's takings, sent by an admin and recorded
+// here. Amounts are whole PHP and fixed when it's recorded.
 export const payouts = pgTable(
   "payouts",
   {
@@ -57,8 +63,10 @@ export const payouts = pgTable(
     gross: integer("gross").notNull(),
     commission: integer("commission").notNull(),
     amount: integer("amount").notNull(),
-    status: payoutStatus("status").notNull().default("processing"),
-    hitpayTransferId: text("hitpay_transfer_id").unique(),
+    // Recorded as paid; an admin undoing a mistake sets canceled.
+    // (processing/failed are left over from HitPay Transfers.)
+    status: payoutStatus("status").notNull().default("paid"),
+    reference: text("reference"), // GCash reference number
     failureReason: text("failure_reason"),
     createdBy: text("created_by").references(() => user.id, {
       onDelete: "set null",

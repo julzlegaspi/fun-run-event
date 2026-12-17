@@ -9,17 +9,13 @@ import {
 import { SubmitButton } from "@/components/auth/auth-form";
 import { FormAlert, FormField } from "@/components/dashboard/form-field";
 import { formatRevenue } from "@/lib/dashboard";
-import type { Bank } from "@/lib/payouts";
 
-// Bank details are sent straight to HitPay; we keep only the last 4 digits.
 export function PayoutAccountForm({
-  banks,
-  email,
-  replacing,
+  holderName,
+  gcashNumber,
 }: {
-  banks: Bank[];
-  email: string;
-  replacing: boolean;
+  holderName?: string;
+  gcashNumber?: string;
 }) {
   const [state, formAction] = useActionState(savePayoutAccountAction, {});
   return (
@@ -28,56 +24,33 @@ export function PayoutAccountForm({
       <div className="grid gap-4 sm:grid-cols-2">
         <FormField
           name="holderName"
-          label="Account holder name"
+          label="GCash account name"
           autoComplete="name"
-          hint="Exactly as the bank has it."
+          hint="As registered in GCash."
           state={state}
+          defaultValue={holderName}
         />
         <FormField
-          name="bankCode"
-          label="Bank"
-          options={[{ value: "", label: "Select…" }, ...banks]}
+          name="gcashNumber"
+          label="GCash number"
+          type="tel"
+          inputMode="tel"
+          autoComplete="tel"
+          placeholder="0917 123 4567"
           state={state}
-        />
-        <FormField
-          name="accountNumber"
-          label="Account number"
-          inputMode="numeric"
-          autoComplete="off"
-          state={state}
-        />
-        <FormField
-          name="email"
-          label="Email for payout notices"
-          type="email"
-          state={state}
-          defaultValue={email}
-        />
-        <FormField
-          className="sm:col-span-2"
-          name="street"
-          label="Street address"
-          autoComplete="street-address"
-          state={state}
-        />
-        <FormField name="city" label="City" autoComplete="address-level2" state={state} />
-        <FormField
-          name="postcode"
-          label="ZIP code"
-          inputMode="numeric"
-          autoComplete="postal-code"
-          state={state}
+          defaultValue={gcashNumber}
         />
       </div>
       <div>
         <SubmitButton className="btn btn-primary" pendingLabel="Saving…">
-          {replacing ? "Replace account" : "Save payout account"}
+          {gcashNumber ? "Update GCash account" : "Save GCash account"}
         </SubmitButton>
       </div>
     </form>
   );
 }
 
+// For admins, after sending the amount in GCash.
 export function ReleasePayoutForm({
   eventId,
   amount,
@@ -89,8 +62,19 @@ export function ReleasePayoutForm({
   return (
     <form action={formAction} className="stack items-end gap-2">
       <input type="hidden" name="eventId" value={eventId} />
-      <SubmitButton className="btn btn-primary btn-sm" pendingLabel="Sending…">
-        Pay out {formatRevenue(amount)}
+      <label className="sr-only" htmlFor={`reference-${eventId}`}>
+        GCash reference number
+      </label>
+      <input
+        id={`reference-${eventId}`}
+        name="reference"
+        className="input min-h-9 w-40"
+        placeholder="GCash ref no."
+        autoComplete="off"
+        maxLength={40}
+      />
+      <SubmitButton className="btn btn-primary btn-sm" pendingLabel="Saving…">
+        Mark {formatRevenue(amount)} paid
       </SubmitButton>
       {state.error && (
         <p role="alert" className="text-xs text-danger">

@@ -2,83 +2,67 @@
 
 /* ==========================================================================
    Design tokens
-   Semantic colors are CSS variables so they can flip for dark mode; Tailwind
-   utilities (bg-surface, text-ink-muted, border-line, bg-brand …) read them
-   through `@theme inline` below.
+   Semantic colors are CSS variables written as light-dark(light, dark);
+   Tailwind utilities (bg-surface, text-ink-muted, border-line, bg-brand …)
+   read them through `@theme inline` below. Use these, not raw colors, so
+   every component follows the theme.
+
+   Which side of light-dark() applies comes from `color-scheme`: the OS
+   setting by default, or the user's choice from the header toggle, set as
+   `data-theme` on <html> (by the inline script in layout.tsx, before paint).
    ========================================================================== */
 
+/* `dark:` utilities follow the resolved theme, not just the OS. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 :root {
+  color-scheme: light dark;
+
   /* Text: three levels only. Headings are the darkest, body slightly softer,
      metadata (dates, venues, prices) clearly secondary. */
-  --ink: #161a2e;
-  --ink-body: #363b52;
-  --ink-muted: #686d82;
-  --ink-subtle: #9a9eb0;
+  --ink: light-dark(#161a2e, #f3f4f8);
+  --ink-body: light-dark(#363b52, #d3d5df);
+  --ink-muted: light-dark(#686d82, #a0a4b6);
+  --ink-subtle: light-dark(#9a9eb0, #6f7387);
 
   /* Surfaces: white canvas, a faint cool tint for bands and hover states. */
-  --surface: #ffffff;
-  --surface-muted: #f6f7fb;
-  --surface-sunken: #eceef5;
+  --surface: light-dark(#ffffff, #0f111a);
+  --surface-muted: light-dark(#f6f7fb, #171a26);
+  --surface-sunken: light-dark(#eceef5, #202434);
 
   /* Hairline borders, one step darker for inputs and outlined buttons. */
-  --line: #e1e3ec;
-  --line-strong: #c4c7d4;
+  --line: light-dark(#e1e3ec, #2a2e40);
+  --line-strong: light-dark(#c4c7d4, #3c4157);
 
   /* Brand: a single high-energy accent reserved for primary actions. */
-  --brand: #d81b5c;
-  --brand-hover: #b8144c;
-  --brand-soft: #fde8ef;
+  --brand: light-dark(#d81b5c, #f0407a);
+  --brand-hover: light-dark(#b8144c, #f5628f);
+  --brand-soft: light-dark(#fde8ef, #3a1424);
   --on-brand: #ffffff;
 
   /* Links and focus: a distinct cool hue so actions and navigation never
      compete with the brand accent. */
-  --link: #2f54d6;
-  --link-hover: #2140ad;
-  --focus: #3b66ff;
+  --link: light-dark(#2f54d6, #8aa4ff);
+  --link-hover: light-dark(#2140ad, #b1c2ff);
+  --focus: light-dark(#3b66ff, #8aa4ff);
 
   /* Status (badges such as "Almost full", "Free", "Sold out"). */
-  --success: #0f7a4f;
-  --success-soft: #e3f5ec;
-  --warning: #9a5b00;
-  --warning-soft: #fff3d6;
-  --danger: #c4243a;
-  --danger-soft: #fde7ea;
+  --success: light-dark(#0f7a4f, #4cc690);
+  --success-soft: light-dark(#e3f5ec, #0f2a1f);
+  --warning: light-dark(#9a5b00, #f2b54a);
+  --warning-soft: light-dark(#fff3d6, #2e2208);
+  --danger: light-dark(#c4243a, #ff7286);
+  --danger-soft: light-dark(#fde7ea, #34121a);
 
-  --shadow-color: 32 36 56;
+  --shadow-color: light-dark(rgb(32 36 56), rgb(0 0 0));
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --ink: #f3f4f8;
-    --ink-body: #d3d5df;
-    --ink-muted: #a0a4b6;
-    --ink-subtle: #6f7387;
+:root[data-theme="light"] {
+  color-scheme: light;
+}
 
-    --surface: #0f111a;
-    --surface-muted: #171a26;
-    --surface-sunken: #202434;
-
-    --line: #2a2e40;
-    --line-strong: #3c4157;
-
-    --brand: #f0407a;
-    --brand-hover: #f5628f;
-    --brand-soft: #3a1424;
-    --on-brand: #ffffff;
-
-    --link: #8aa4ff;
-    --link-hover: #b1c2ff;
-    --focus: #8aa4ff;
-
-    --success: #4cc690;
-    --success-soft: #0f2a1f;
-    --warning: #f2b54a;
-    --warning-soft: #2e2208;
-    --danger: #ff7286;
-    --danger-soft: #34121a;
-
-    --shadow-color: 0 0 0;
-  }
+:root[data-theme="dark"] {
+  color-scheme: dark;
 }
 
 @theme inline {
@@ -112,12 +96,12 @@
   --color-danger-soft: var(--danger-soft);
 
   /* Elevation: flat by default, soft layered shadow on hover / overlays. */
-  --shadow-card: 0 1px 2px rgb(var(--shadow-color) / 0.06),
-    0 1px 1px rgb(var(--shadow-color) / 0.04);
-  --shadow-raised: 0 8px 24px rgb(var(--shadow-color) / 0.1),
-    0 2px 4px rgb(var(--shadow-color) / 0.08);
-  --shadow-overlay: 0 16px 40px rgb(var(--shadow-color) / 0.16),
-    0 4px 8px rgb(var(--shadow-color) / 0.08);
+  --shadow-card: 0 1px 2px color-mix(in srgb, var(--shadow-color) 6%, transparent),
+    0 1px 1px color-mix(in srgb, var(--shadow-color) 4%, transparent);
+  --shadow-raised: 0 8px 24px color-mix(in srgb, var(--shadow-color) 10%, transparent),
+    0 2px 4px color-mix(in srgb, var(--shadow-color) 8%, transparent);
+  --shadow-overlay: 0 16px 40px color-mix(in srgb, var(--shadow-color) 16%, transparent),
+    0 4px 8px color-mix(in srgb, var(--shadow-color) 8%, transparent);
 }
 
 @theme {
