@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { PageHeader } from "@/components/page-header";
+import { SUPPORT_EMAIL } from "@/lib/site";
 
 export type LegalSection = {
   id: string;
@@ -75,8 +76,8 @@ export function LegalDocument({
                   Help centre
                 </Link>{" "}
                 or email{" "}
-                <a href="mailto:help@funrun.example" className="link">
-                  help@funrun.example
+                <a href={`mailto:${SUPPORT_EMAIL}`} className="link">
+                  {SUPPORT_EMAIL}
                 </a>
                 .
               </p>

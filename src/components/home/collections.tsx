@@ -1,4 +1,5 @@
 import Image from "next/image";
+import Link from "next/link";
 
 import { ArrowRightIcon } from "@/components/icons";
 import { collections } from "@/lib/events";
@@ -22,9 +23,9 @@ export function Collections() {
 
         <div className="rail -mx-4 scroll-px-4 px-4 md:mx-0 md:grid md:grid-cols-3 md:gap-6 md:overflow-visible md:px-0">
           {collections.map((c) => (
-            <a
+            <Link
               key={c.title}
-              href="#events"
+              href={`/events?category=${encodeURIComponent(c.category)}`}
               className="group relative isolate flex aspect-[4/5] w-[78%] flex-col justify-end overflow-hidden rounded-xl p-6 text-white xs:w-[60%] md:w-auto"
             >
               <Image
@@ -48,7 +49,7 @@ export function Collections() {
                   className="transition-transform group-hover:translate-x-1"
                 />
               </span>
-            </a>
+            </Link>
           ))}
         </div>
       </div>

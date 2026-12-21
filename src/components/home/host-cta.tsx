@@ -14,20 +14,14 @@ export function HostCta() {
             Hosting a run? Fill every start corral.
           </h2>
           <p className="text-white/80">
-            Publish your event, sell tiered tickets and manage race-day
-            check-in from one dashboard. Free for community runs.
+            Publish your event, sell tiered tickets and manage registrations
+            from one dashboard. Free for community runs.
           </p>
           <div className="flex flex-wrap gap-3">
             <Link href="/sign-up?as=organizer" className="btn btn-primary btn-lg">
               Create your event
               <ArrowRightIcon />
             </Link>
-            <a
-              href="#"
-              className="btn btn-lg border-white/30 bg-transparent text-white hover:bg-white/10"
-            >
-              See how it works
-            </a>
           </div>
         </div>
         <div className="relative min-h-64 md:min-h-full">

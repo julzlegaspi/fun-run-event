@@ -9,7 +9,7 @@ const steps = [
   {
     icon: TicketIcon,
     title: "Register in minutes",
-    body: "Pick a category, add your crew and get your race-day QR straight to your inbox.",
+    body: "Pick a category, add your crew and see your registration confirmed in your account.",
   },
   {
     icon: MedalIcon,

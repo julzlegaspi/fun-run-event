@@ -9,7 +9,7 @@ import {
   createOrder,
 } from "@/db/queries/registrations";
 import { field, isEmail } from "@/lib/auth-form";
-import { formatKm } from "@/lib/events";
+import { formatKm, hasStarted, manilaDate } from "@/lib/events";
 import { createPaymentRequest, siteUrl, webhookUrl } from "@/lib/hitpay";
 import {
   GENDERS,
@@ -47,11 +47,12 @@ export async function checkoutAction(
     return { error: "That ticket isn't available. Go back and pick again." };
   }
   const { eventId, event, race } = checkout;
+  if (hasStarted(event)) return { error: "Registration for this event has closed." };
 
   const values: Record<string, string> = {};
   const fieldErrors: Record<string, string> = {};
   const runners: Participant[] = [];
-  const today = new Date().toISOString().slice(0, 10);
+  const today = manilaDate(new Date());
 
   for (let i = 0; i < quantity; i++) {
     const raw = Object.fromEntries(
@@ -98,7 +99,7 @@ export async function checkoutAction(
     return {
       error:
         race.spotsLeft < quantity && race.spotsLeft > 0
-          ? `Only ${race.spotsLeft} spots left in this race.`
+          ? `Only ${race.spotsLeft} ${race.spotsLeft === 1 ? "spot" : "spots"} left in this race.`
           : "This race has just sold out.",
       values,
     };

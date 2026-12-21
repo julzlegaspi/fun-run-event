@@ -67,7 +67,7 @@ export default function AboutPage() {
             <p className="max-w-prose text-lg">
               We started Fun Run to put it all in one place: every distance,
               price, flag-off time and slot count for a run on a single page,
-              and a ticket in your inbox a few minutes later.
+              and a sign-up that takes a few minutes.
             </p>
             <Link href="/events" className="link mt-2 inline-flex items-center gap-1.5 self-start">
               Browse upcoming runs

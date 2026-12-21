@@ -18,6 +18,14 @@ export function EventExplorer({
 }) {
   const [filter, setFilter] = useState<Filter>(initialFilter);
 
+  if (events.length === 0) {
+    return (
+      <p className="meta rounded-lg border border-dashed border-line-strong p-10 text-center">
+        No runs yet. Check back soon.
+      </p>
+    );
+  }
+
   const filters: Filter[] = [
     "All",
     "Free",

@@ -67,25 +67,15 @@ export function eventHref(event: Pick<RunEvent, "slug">) {
   return `/events/${event.slug}`;
 }
 
-// Supporting shots for the detail-page gallery, until events have their own.
-const galleryPool = [
-  {
-    src: unsplash("1760315972424-1637530daead"),
-    alt: "Runners racing down a city street at sunrise",
-  },
-  {
-    src: unsplash("1745790289741-12a211a8325d"),
-    alt: "A crowd of runners streaming through a sunny city street",
-  },
-  {
-    src: unsplash("1667781743417-a8099056261c"),
-    alt: "Runners with race bibs mid-stride",
-  },
-];
+// Registration closes when the event starts.
+export function hasStarted(event: Pick<RunEvent, "startsAt">, now = Date.now()) {
+  return new Date(event.startsAt).getTime() <= now;
+}
 
-export function eventGallery(event: RunEvent) {
-  const extras = galleryPool.filter((img) => img.src !== event.image.src);
-  return [event.image, ...extras.slice(0, 2)];
+// Calendar date (YYYY-MM-DD) in Manila (UTC+8, no DST) at a moment in time.
+export function manilaDate(moment: string | Date) {
+  const time = new Date(moment).getTime();
+  return new Date(time + 8 * 60 * 60 * 1000).toISOString().slice(0, 10);
 }
 
 // Race-day timeline built from each race's flag-off time.
@@ -94,8 +84,11 @@ export function raceDaySchedule(event: RunEvent) {
     const [h, m] = t.split(":").map(Number);
     return h * 60 + m;
   };
-  const fromMinutes = (n: number) =>
-    `${String(Math.floor(n / 60)).padStart(2, "0")}:${String(n % 60).padStart(2, "0")}`;
+  // Wraps around midnight, for night runs.
+  const fromMinutes = (n: number) => {
+    const t = (n + 24 * 60) % (24 * 60);
+    return `${String(Math.floor(t / 60)).padStart(2, "0")}:${String(t % 60).padStart(2, "0")}`;
+  };
 
   const starts = event.races.map((r) => toMinutes(r.startTime));
   const first = Math.min(...starts);

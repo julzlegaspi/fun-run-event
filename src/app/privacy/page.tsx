@@ -25,10 +25,9 @@ const sections: LegalSection[] = [
     title: "How we use it",
     paragraphs: ["We use your data to:"],
     points: [
-      "Create and manage your tickets and send race-day details.",
-      "Tell you about changes to a run you've registered for.",
+      "Create and manage your registrations.",
+      "Contact you about your account or a run you've registered for, when needed.",
       "Prevent fraud and abuse, such as repeated failed sign-ins.",
-      "Send updates about new runs, only if you've opted in. You can unsubscribe at any time.",
     ],
   },
   {
@@ -65,7 +64,7 @@ const sections: LegalSection[] = [
     id: "changes",
     title: "Changes to this policy",
     paragraphs: [
-      "If we make significant changes, we'll update the date at the top of this page and let registered users know by email.",
+      "If we make significant changes, we'll post the new policy here and update the date at the top of this page.",
     ],
   },
 ];
@@ -74,7 +73,7 @@ export default function PrivacyPage() {
   return (
     <LegalDocument
       title="Privacy policy"
-      updated="6 October 2026"
+      updated="21 December 2026"
       intro="What personal data we collect when you use Fun Run, why we need it and the choices you have."
       sections={sections}
     />

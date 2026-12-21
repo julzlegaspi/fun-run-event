@@ -11,6 +11,7 @@ import {
   formatKm,
   formatMoney,
   formatTime,
+  hasStarted,
 } from "@/lib/events";
 import { MAX_RUNNERS, checkoutHref } from "@/lib/registrations";
 import { requireSession } from "@/lib/session";
@@ -40,6 +41,7 @@ export default async function CheckoutPage({
   const { event, race } = checkout;
   const quantity = Math.min(requested, MAX_RUNNERS, race.spotsLeft);
   const total = race.price * quantity;
+  const closed = hasStarted(event);
 
   return (
     <div className="section container-page">
@@ -67,10 +69,12 @@ export default async function CheckoutPage({
             </p>
           </header>
 
-          {quantity === 0 ? (
+          {closed || quantity === 0 ? (
             <div className="stack gap-4 rounded-xl border border-line bg-surface p-5 shadow-card sm:p-6">
               <p className="text-ink">
-                {race.name} is sold out. Pick another distance.
+                {closed
+                  ? "Registration for this event has closed."
+                  : `${race.name} is sold out. Pick another distance.`}
               </p>
               <Link href={eventHref(event)} className="btn btn-secondary w-fit">
                 Back to the event

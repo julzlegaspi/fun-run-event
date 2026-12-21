@@ -27,7 +27,7 @@ const sections: LegalSection[] = [
     id: "registering",
     title: "Registering for a run",
     paragraphs: [
-      "A ticket is confirmed once you receive a confirmation email. Each ticket is for the named runner and distance only.",
+      "A ticket is confirmed once the registration shows as confirmed in your account. Each ticket is for the named runner and distance only.",
     ],
     points: [
       "Check the date, distance, cut-off time and age limit before registering.",
@@ -71,7 +71,7 @@ const sections: LegalSection[] = [
     id: "changes",
     title: "Changes to these terms",
     paragraphs: [
-      "We may update these terms from time to time. If a change is significant, we'll tell registered users by email before it takes effect.",
+      "We may update these terms from time to time. If a change is significant, we'll post the new terms here and update the date at the top of this page before it takes effect.",
     ],
   },
 ];
@@ -80,7 +80,7 @@ export default function TermsPage() {
   return (
     <LegalDocument
       title="Terms of use"
-      updated="6 October 2026"
+      updated="21 December 2026"
       intro="The rules for using Fun Run, whether you're registering for a run or organising one."
       sections={sections}
     />

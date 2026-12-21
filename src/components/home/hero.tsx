@@ -1,6 +1,7 @@
 import Image from "next/image";
+import Link from "next/link";
 
-import { PinIcon, SearchIcon } from "@/components/icons";
+import { SearchIcon } from "@/components/icons";
 import { categories, heroImage } from "@/lib/events";
 
 export function Hero() {
@@ -34,7 +35,7 @@ export function Hero() {
         <form
           action="/events"
           role="search"
-          className="mt-8 grid w-full max-w-3xl gap-2 rounded-xl bg-surface p-2 shadow-overlay sm:grid-cols-[1fr_auto_auto] sm:items-center"
+          className="mt-8 grid w-full max-w-3xl gap-2 rounded-xl bg-surface p-2 shadow-overlay sm:grid-cols-[1fr_auto] sm:items-center"
         >
           <label className="flex items-center gap-2 px-3">
             <SearchIcon className="shrink-0 text-ink-muted" />
@@ -42,24 +43,9 @@ export function Hero() {
             <input
               name="q"
               type="search"
-              placeholder="Search by run, distance or organiser"
+              placeholder="Search by run, place or organiser"
               className="input min-h-11 border-0 px-0 shadow-none focus:shadow-none"
             />
-          </label>
-          <label className="flex items-center gap-2 border-t border-line px-3 sm:border-t-0 sm:border-l">
-            <PinIcon className="shrink-0 text-ink-muted" />
-            <span className="sr-only">Location</span>
-            <select
-              name="area"
-              defaultValue="Philippines"
-              className="min-h-11 bg-transparent text-base text-ink focus:outline-none"
-            >
-              <option>Philippines</option>
-              <option>Metro Manila</option>
-              <option>Luzon</option>
-              <option>Visayas</option>
-              <option>Mindanao</option>
-            </select>
           </label>
           <button type="submit" className="btn btn-primary btn-lg">
             Search
@@ -69,13 +55,13 @@ export function Hero() {
         <div className="mt-5 cluster">
           <span className="text-sm font-semibold text-white/80">Popular:</span>
           {categories.slice(0, 5).map((c) => (
-            <a
+            <Link
               key={c}
-              href="#events"
+              href={`/events?category=${encodeURIComponent(c)}`}
               className="rounded-full border border-white/30 px-3 py-1 text-sm font-medium text-white backdrop-blur-sm transition-colors hover:bg-white/15"
             >
               {c}
-            </a>
+            </Link>
           ))}
         </div>
       </div>

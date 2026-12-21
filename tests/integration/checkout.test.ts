@@ -66,6 +66,21 @@ describe("access and ticket", () => {
   });
 });
 
+describe("past events", () => {
+  it("can't be registered for once the event has started", async () => {
+    const { race } = await setup();
+    const { db } = await import("@/db");
+    const { events } = await import("@/db/schema");
+    await db.update(events).set({ startsAt: new Date(Date.now() - 1000) });
+
+    expect(await checkout(race.id, [runner()])).toEqual({
+      error: "Registration for this event has closed.",
+    });
+    expect(await allOrders()).toEqual([]);
+    expect(hitpay.requests).toHaveLength(0);
+  });
+});
+
 describe("validation", () => {
   it("flags each bad field per runner and echoes the values back", async () => {
     const { race } = await setup();
@@ -110,10 +125,7 @@ describe("validation", () => {
     await redirectOf(checkout(race.id, [runner({ birthdate: "2012-06-15" })]));
   });
 
-  // KNOWN BUG: ageOn() gets event.startsAt as a UTC ISO string, so race day
-  // is taken as the UTC date (15 June) and a runner turning 18 on the Manila
-  // race day is rejected. Remove `.fails` once the check uses Manila time.
-  it.fails("counts a birthday on the Manila race day", async () => {
+  it("counts a birthday on the Manila race day", async () => {
     const { race } = await setup({ minAge: 18 });
     hitpay.on("POST", "/v1/payment-requests", { body: paymentRequest() });
     await redirectOf(checkout(race.id, [runner({ birthdate: "2012-06-16" })]));
@@ -124,7 +136,7 @@ describe("capacity", () => {
   it("reports how many spots are left", async () => {
     const { race } = await setup({ spotsLeft: 1 });
     expect((await checkout(race.id, [runner(), runner()])).error).toBe(
-      "Only 1 spots left in this race.",
+      "Only 1 spot left in this race.",
     );
   });
 

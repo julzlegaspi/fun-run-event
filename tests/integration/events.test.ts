@@ -35,6 +35,25 @@ describe("drafts", () => {
   });
 });
 
+describe("past events", () => {
+  it("leave every listing but keep their page", async () => {
+    await createEvent({
+      slug: "past",
+      title: "Past Run",
+      startsAt: soon(-1),
+      isFeatured: true,
+    });
+    await createEvent({ slug: "next", title: "Next Run" });
+
+    expect((await getEvents()).map((e) => e.slug)).toEqual(["next"]);
+    expect((await searchEvents("Run")).map((e) => e.slug)).toEqual(["next"]);
+    expect((await getFeaturedEvent())?.slug).toBe("next");
+    const next = (await getEventBySlug("next"))!;
+    expect(await getRelatedEvents(next)).toEqual([]);
+    expect((await getEventBySlug("past"))?.title).toBe("Past Run");
+  });
+});
+
 describe("getEvents", () => {
   it("lists events soonest first with races by distance", async () => {
     await createEvent({ slug: "later", startsAt: soon(20) });

@@ -1,6 +1,6 @@
 # Fun Run
 
-Next.js app for a Fun Run event. Scaffold only; no event features are built yet.
+Fun run registration app: runners find events and register through HitPay checkout; organisers manage events, registrations and payouts from a dashboard.
 
 ## Stack
 
@@ -22,25 +22,24 @@ Use `.env` rather than `.env.local`, because `drizzle.config.ts` loads env via `
 
 ### Setting up the database
 
-1. Generate the Better Auth tables: `npm run auth:generate` (writes `src/db/schema/auth.ts`)
-2. Re-export them from `src/db/schema/index.ts`: `export * from "./auth";`
-3. Create and apply migrations: `npm run db:generate && npm run db:migrate`
-   (or `npm run db:push` while prototyping)
+1. Apply the migrations: `npm run db:migrate`
+2. Sign up in the app, then make yourself an admin: `npm run user:role -- <email> admin`
+3. Create events from `/dashboard`
+
+After changing the schema, run `npm run db:generate` and review the SQL before migrating.
 
 ## Project structure
 
 ```
 src/
-  app/
-    api/auth/[...all]/route.ts   Better Auth route handler
-    layout.tsx, page.tsx         Placeholder shell
+  app/           Pages, server actions and route handlers
+  components/    UI, grouped by feature
   db/
-    index.ts                     Drizzle client (Neon)
-    schema/index.ts              Schema barrel (empty)
-  lib/
-    auth.ts                      Better Auth server instance
-    auth-client.ts               Better Auth React client
-drizzle.config.ts                drizzle-kit config (migrations → ./drizzle)
+    schema/      Drizzle tables
+    queries/     All database access
+  lib/           Shared helpers, auth, HitPay and email
+drizzle/         SQL migrations
+tests/           Vitest unit and integration tests
 ```
 
 ## Scripts

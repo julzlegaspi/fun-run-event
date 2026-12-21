@@ -189,6 +189,16 @@ describe("createEventAction", () => {
     expect((await listOrganizers(event!.id)).map((o) => o.userId)).toEqual([user.id]);
   });
 
+  it("accepts up to two decimals in a distance", async () => {
+    await organizer();
+    await redirectOf(createEventAction({}, eventForm({}, [{ km: "1.1" }, { km: "4.35" }])));
+    const event = await db.query.events.findFirst({ with: { races: true } });
+    expect(event!.races.map((r) => r.distanceKm).sort()).toEqual([1.1, 4.35]);
+
+    const state = await createEventAction({}, eventForm({ slug: "x" }, [{ km: "1.234" }]));
+    expect(state.fieldErrors?.race0_km).toBeDefined();
+  });
+
   it("refuses participants", async () => {
     signInAs(await createUser());
     expect(await createEventAction({}, eventForm())).toEqual({

@@ -9,6 +9,7 @@ import {
   TicketIcon,
 } from "@/components/icons";
 import { PageHeader } from "@/components/page-header";
+import { SUPPORT_EMAIL } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Help centre",
@@ -45,11 +46,11 @@ const topics = [
     faqs: [
       {
         q: "Can I register friends or family?",
-        a: "Yes. Choose a distance on the event page and add each runner. Every runner gets their own ticket with their name, distance and race-day QR code.",
+        a: "Yes. Choose a distance on the event page and add each runner. Every runner is listed by name on your registration, which you can open any time from My account.",
       },
       {
-        q: "I didn’t get my confirmation email.",
-        a: "Check your spam or promotions folder first. If it isn’t there after 15 minutes, contact us with the email you registered with and the event name.",
+        q: "Where can I see my registration?",
+        a: "Sign in and open My account. Each registration shows its status, distance and runners. If a payment you made isn’t showing as confirmed, contact us with the email you registered with and the event name.",
       },
       {
         q: "Can I switch to a different distance?",
@@ -57,7 +58,7 @@ const topics = [
       },
       {
         q: "Can I get a refund?",
-        a: "Refunds are set by each organiser. If an event is cancelled, you’ll be refunded in full automatically.",
+        a: "Refunds are set by each organiser. If an event is cancelled, you’re entitled to a full refund of the ticket price.",
       },
     ],
   },
@@ -89,11 +90,11 @@ const topics = [
     faqs: [
       {
         q: "What if a run is postponed?",
-        a: "Your ticket moves to the new date automatically and we’ll email you. If you can’t make the new date, you can ask the organiser for a refund.",
+        a: "Your registration stays valid for the new date, which will be shown on the event page. If you can’t make the new date, you can ask the organiser for a refund.",
       },
       {
         q: "Will I be told if the route changes?",
-        a: "Yes. Organisers update the event page and we email every registered runner about changes to the venue, route or flag-off time.",
+        a: "Organisers update the event page when the venue, route or flag-off time changes, so check it again before race day.",
       },
     ],
   },
@@ -215,7 +216,7 @@ export default function HelpPage() {
           </div>
           <div className="flex flex-wrap gap-3">
             <a
-              href="mailto:help@funrun.example"
+              href={`mailto:${SUPPORT_EMAIL}`}
               className="btn btn-primary"
             >
               Email support

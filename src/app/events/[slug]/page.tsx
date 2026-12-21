@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { EventCard } from "@/components/event-card";
-import { EventGallery } from "@/components/event/event-gallery";
+import { EventPhoto } from "@/components/event/event-photo";
 import { TicketPicker } from "@/components/event/ticket-picker";
 import {
   CalendarIcon,
@@ -18,12 +18,12 @@ import {
 } from "@/db/queries/events";
 import {
   eventDay,
-  eventGallery,
   formatEventDate,
   formatKm,
   formatMoney,
   formatPrice,
   formatTime,
+  hasStarted,
   raceDaySchedule,
 } from "@/lib/events";
 
@@ -85,7 +85,7 @@ export default async function EventPage({
           </ol>
         </nav>
 
-        <EventGallery photos={eventGallery(event)} />
+        <EventPhoto photo={event.image} />
 
         {/* One ticket panel: after the header on mobile, a sticky sidebar
             spanning both rows on desktop. */}
@@ -134,14 +134,26 @@ export default async function EventPage({
                 </div>
                 <p className="meta">
                   {formatPrice(event.priceFrom)} · {event.races.length}{" "}
-                  distances
+                  {event.races.length === 1 ? "distance" : "distances"}
                 </p>
               </div>
-              <TicketPicker
-                slug={event.slug}
-                races={event.races}
-                defaultRaceId={headline.id}
-              />
+              {hasStarted(event) ? (
+                <div className="stack gap-2 rounded-xl border border-line bg-surface p-5 shadow-raised sm:p-6">
+                  <p className="font-display text-lg font-bold text-ink">
+                    Registration closed
+                  </p>
+                  <p className="meta">This event has already started or finished.</p>
+                  <Link href="/events" className="btn btn-secondary mt-2">
+                    Find another run
+                  </Link>
+                </div>
+              ) : (
+                <TicketPicker
+                  slug={event.slug}
+                  races={event.races}
+                  defaultRaceId={headline.id}
+                />
+              )}
             </div>
           </aside>
 
@@ -296,32 +308,31 @@ export default async function EventPage({
                   {event.organizer}
                 </h2>
               </div>
-              <button type="button" className="btn btn-secondary btn-sm">
-                Follow
-              </button>
             </section>
           </div>
         </div>
       </div>
 
-      <section
-        aria-labelledby="related-heading"
-        className="section border-t border-line bg-surface-muted"
-      >
-        <div className="container-page stack gap-8">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <h2 id="related-heading">More runs you might like</h2>
-            <Link href="/events" className="link text-sm">
-              See all runs
-            </Link>
+      {related.length > 0 && (
+        <section
+          aria-labelledby="related-heading"
+          className="section border-t border-line bg-surface-muted"
+        >
+          <div className="container-page stack gap-8">
+            <div className="flex flex-wrap items-end justify-between gap-4">
+              <h2 id="related-heading">More runs you might like</h2>
+              <Link href="/events" className="link text-sm">
+                See all runs
+              </Link>
+            </div>
+            <div className="grid-cards">
+              {related.map((e) => (
+                <EventCard key={e.slug} event={e} />
+              ))}
+            </div>
           </div>
-          <div className="grid-cards">
-            {related.map((e) => (
-              <EventCard key={e.slug} event={e} />
-            ))}
-          </div>
-        </div>
-      </section>
+        </section>
+      )}
     </>
   );
 }

@@ -1,5 +1,6 @@
 // Registration (order) types and option lists shared by server and client
 // components. Like src/lib/events.ts, this module must never import "@/db".
+import { manilaDate } from "@/lib/events";
 
 export const ORDER_STATUSES = [
   "pending",
@@ -67,10 +68,11 @@ export function runnerField(index: number, key: keyof Participant) {
   return `r${index}_${key}`;
 }
 
-// Whole years old on `on` (both as YYYY-MM-DD or ISO strings).
+// Whole years old on `on`: a YYYY-MM-DD date, or an ISO timestamp, which counts
+// as its Manila calendar day.
 export function ageOn(birthdate: string, on: string) {
   const [by, bm, bd] = birthdate.slice(0, 10).split("-").map(Number);
-  const [y, m, d] = on.slice(0, 10).split("-").map(Number);
+  const [y, m, d] = (on.length > 10 ? manilaDate(on) : on).split("-").map(Number);
   return y - by - (m < bm || (m === bm && d < bd) ? 1 : 0);
 }
 

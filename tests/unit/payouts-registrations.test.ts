@@ -78,6 +78,9 @@ describe("registrations", () => {
     expect(ageOn("2000-06-15", "2026-06-14")).toBe(25);
     expect(ageOn("2000-06-15", "2026-06-15")).toBe(26);
     expect(ageOn("2000-06-15", "2026-06-15T22:00:00.000Z")).toBe(26);
+    // 22:00 UTC on the 15th is already the 16th in Manila.
+    expect(ageOn("2000-06-16", "2026-06-15T22:00:00.000Z")).toBe(26);
+    expect(ageOn("2000-06-17", "2026-06-15T22:00:00.000Z")).toBe(25);
     expect(ageOn("2000-12-31", "2026-01-01")).toBe(25);
   });
 

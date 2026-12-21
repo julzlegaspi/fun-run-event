@@ -2,13 +2,14 @@ import { describe, expect, it } from "vitest";
 
 import {
   eventDay,
-  eventGallery,
   eventHref,
   formatEventDate,
   formatKm,
   formatMoney,
   formatPrice,
   formatTime,
+  hasStarted,
+  manilaDate,
   raceDaySchedule,
   type Race,
   type RunEvent,
@@ -79,11 +80,22 @@ describe("event pages", () => {
     expect(eventHref(event)).toBe("/events/bgc-10k");
   });
 
-  it("puts the event's own image first in the gallery without repeats", () => {
-    const gallery = eventGallery(event);
-    expect(gallery[0]).toBe(event.image);
-    expect(gallery).toHaveLength(3);
-    expect(new Set(gallery.map((g) => g.src)).size).toBe(3);
+  it("closes registration at the start time", () => {
+    const start = new Date(event.startsAt).getTime();
+    expect(hasStarted(event, start - 1)).toBe(false);
+    expect(hasStarted(event, start)).toBe(true);
+  });
+
+  it("uses the Manila calendar day", () => {
+    expect(manilaDate("2026-11-01T15:59:00.000Z")).toBe("2026-11-01");
+    expect(manilaDate("2026-11-01T16:00:00.000Z")).toBe("2026-11-02");
+  });
+
+  it("wraps late-night schedules past midnight", () => {
+    const night = { ...event, races: [race({ name: "10K", startTime: "23:00" })] };
+    expect(raceDaySchedule(night).at(-1)?.time).toBe("00:30");
+    const early = { ...event, races: [race({ name: "10K", startTime: "00:30" })] };
+    expect(raceDaySchedule(early)[0].time).toBe("23:30");
   });
 
   it("builds the race-day schedule around the flag-off times", () => {

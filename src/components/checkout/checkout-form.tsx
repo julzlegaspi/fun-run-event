@@ -118,7 +118,7 @@ export function CheckoutForm({
             </h2>
             {i === 0 && (
               <p className="meta">
-                Race kit details go to this runner&apos;s email.
+                The organiser may use this runner&apos;s email for race kit details.
               </p>
             )}
           </div>

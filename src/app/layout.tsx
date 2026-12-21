@@ -23,7 +23,7 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: { default: "Fun Run", template: "%s � Fun Run" },
+  title: { default: "Fun Run", template: "%s · Fun Run" },
   description: "Fun Run event registration",
 };
 

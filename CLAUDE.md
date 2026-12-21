@@ -28,7 +28,6 @@ npm run db:generate    # create SQL migration in ./drizzle from schema changes
 npm run db:migrate     # apply migrations
 npm run db:push        # push schema directly (prototyping only)
 npm run db:studio
-npm run db:seed       # (re)insert the sample events; replaces rows with the same slugs
 npm run user:role -- <email> admin   # set a user's role, e.g. to bootstrap the first admin
 ```
 
@@ -50,7 +49,7 @@ Layout (Vitest, `vitest.config.mts`):
 - `tests/helpers/factories.ts`: `createUser`, `createEvent` (published, 30 days out, one race by default), `insertOrder` (doesn't touch `spots_left`), `createPayoutAccount`, `linkOrganizer`, `runner`, `formData`, `runnerFields`.
 - Env is fixed in `vitest.config.mts` (`.env` is never read). Use `vi.stubEnv` for per-test changes; it's restored automatically. `console.error`/`warn` are silenced spies, so assert on them where logging matters.
 
-Env goes in `.env` (not `.env.local`): `drizzle.config.ts` loads it through `dotenv/config`, and `db:seed` passes it via `tsx --env-file`. Required: `DATABASE_URL` (Neon pooled connection string), `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`. For paid checkout: `HITPAY_API_KEY`, `HITPAY_SALT` (webhook salt) and optional `HITPAY_ENV=production` (sandbox otherwise). Optional `PLATFORM_COMMISSION_PERCENT` (default 5). See `.env.example`.
+Env goes in `.env` (not `.env.local`): `drizzle.config.ts` loads it through `dotenv/config`, and `user:role` passes it via `tsx --env-file`. Required: `DATABASE_URL` (Neon pooled connection string), `BETTER_AUTH_SECRET`, `BETTER_AUTH_URL`. For paid checkout: `HITPAY_API_KEY`, `HITPAY_SALT` (webhook salt) and optional `HITPAY_ENV=production` (sandbox otherwise). Optional `PLATFORM_COMMISSION_PERCENT` (default 5). See `.env.example`.
 
 ## Architecture
 
@@ -64,6 +63,7 @@ Env goes in `.env` (not `.env.local`): `drizzle.config.ts` loads it through `dot
 - **Organizer dashboard** (`src/app/dashboard/`): access comes from `user.role` (`"participant" | "organizer" | "admin"`, a Better Auth `additionalField` with `input: false`, mirrored on the client via `inferAdditionalFields` in `auth-client.ts`) plus `event_organizers` (event to user). Organizers create events (becoming linked to them) and manage the events they're linked to; admins manage every event and are the only ones who can feature. Users become organizers by signing up at `/sign-up?as=organizer` (also the "Create event" link), via "Become an organizer" on `/account`, or by being added to an event; all go through `promoteToOrganizer`, which never demotes an admin. Pages and every server action check access through `requireOrganizer()` / `requireEventManager(slug)` in `src/lib/session.ts`, which 404 rather than 403. Queries live in `src/db/queries/{organizers,dashboard}.ts`.
 - **Payouts** (`src/db/queries/payouts.ts`, `src/lib/payouts.ts`, `/dashboard/payouts`): registrations are paid into the platform's HitPay account; an admin pays organizers afterwards **by hand in GCash**. Each organizer has one `payout_accounts` row (GCash account name + full number, normalized to `09XXXXXXXXX` by `normalizeGcashNumber`; the `PayoutAccount` UI type and labels are masked to the last 4, the full number only goes to its owner and the admin release page). Each order snapshots `commission` at checkout from `events.commission_bps` (admin-only; null = `PLATFORM_COMMISSION_PERCENT`, default 5). Balance = paid orders' total − commission − payouts with status `paid`. After the event date the admin sends the balance in GCash, then records it on `/dashboard/payouts/release` with the GCash reference number: `recordPayout` locks the event row and inserts a `paid` payout; "Undo" (`cancelPayout`) sets it `canceled` so the balance is owed again. (`processing`/`failed` statuses are unused leftovers from HitPay Transfers.)
 - **Drafts**: events have `is_published`; every public query in `src/db/queries/events.ts` filters on it, so drafts never reach the storefront or checkout.
+- **Past events**: listings only return events that have not started (`upcoming()` in the same file). A past event keeps its page, but the page and `checkoutAction` close registration at `startsAt` (`hasStarted`). Compare calendar days in Manila time (`manilaDate`), never by slicing a UTC ISO string.
 - **Race capacity isn't stored**: it's `spots_left` plus the spots held by paid and pending orders. Saving a capacity rewrites `spots_left` under a row lock. Races and events with any orders can't be deleted, because the FK cascade would delete the orders too.
 
 - **Theming**: colors are CSS variables in `src/app/globals.css` written as `light-dark(light, dark)` and exposed to Tailwind via `@theme inline` (`bg-surface`, `text-ink`, `border-line`, …); use them rather than raw colors. `data-theme="light"|"dark"` on `<html>` picks the side via `color-scheme`: an inline script in `src/app/layout.tsx` sets it before paint from `localStorage.theme` (else the OS), and `ThemeToggle` (`src/components/theme-toggle.tsx`, in the header) flips and saves it. A `dark:` variant follows the same attribute.
@@ -77,7 +77,7 @@ Env goes in `.env` (not `.env.local`): `drizzle.config.ts` loads it through `dot
 - **Column choices**: `uuid` PKs with `defaultRandom()`; `timestamptz` for dates; money as `integer` whole pesos (0 = free); child tables FK with `onDelete: "cascade"`; ordered lists read as a whole go in `text[]` columns, not child tables; `numeric` needs `mode: "number"`; enforce invariants with `check()` constraints.
 - **Derived values aren't stored**: compute things like `priceFrom` (cheapest race) in the query mapper.
 - **Migrations**: edit the schema, `npm run db:generate`, review the SQL in `./drizzle`, then `npm run db:migrate`. Commit `./drizzle`. Use `db:push` only for throwaway prototyping.
-- **Seeding**: `src/db/seed.ts` must stay re-runnable (it replaces rows by slug inside a transaction) and close the pool with `db.$client.end()`.
+- **No seed data**: events come only from the organizer dashboard. Scripts in `src/db/` (e.g. `set-role.ts`) must close the pool with `db.$client.end()`.
 - **Rendering**: DB-backed pages use `export const revalidate = 60` (Cache Components is off). `next build` needs a reachable `DATABASE_URL`.
 - **Drizzle gotcha**: don't put `as const` on relational-query `with`/`orderBy` config objects; the readonly arrays fail to typecheck.
 

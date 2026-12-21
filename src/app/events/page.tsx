@@ -82,7 +82,7 @@ export default async function FindARunPage({
             )}
           </div>
 
-          {events.length > 0 ? (
+          {events.length > 0 || !query ? (
             <EventExplorer
               // Remount so the chip selection follows the URL.
               key={`${query}|${initialFilter}`}

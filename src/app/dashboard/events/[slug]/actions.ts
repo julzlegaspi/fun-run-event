@@ -164,7 +164,8 @@ function parseEventForm(formData: FormData) {
 
     if (!r.name) raceError("name", "Enter the race name.");
     const km = Number(r.km);
-    if (!r.km || !(km > 0 && km < 1000) || Math.round(km * 100) !== km * 100) {
+    // Checked as text: 1.1 * 100 isn't a whole number in floating point.
+    if (!/^\d+(\.\d{1,2})?$/.test(r.km) || !(km > 0 && km < 1000)) {
       raceError("km", "Enter a distance in km, e.g. 21.1.");
     }
     const price = wholeNumber(r.price, 0, 1_000_000);

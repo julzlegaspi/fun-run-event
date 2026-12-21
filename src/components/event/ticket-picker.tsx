@@ -177,9 +177,6 @@ export function TicketPicker({
             Sold out
           </button>
         )}
-        <p className="meta mt-3 text-center text-xs">
-          Free cancellation up to 14 days before race day.
-        </p>
       </div>
 
       {/* Mobile: keep price and action in reach while scrolling. */}

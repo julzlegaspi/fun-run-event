@@ -1,6 +1,6 @@
 import "server-only";
 
-import { and, asc, desc, eq, ilike, ne, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gt, ilike, ne, or, sql } from "drizzle-orm";
 import { cache } from "react";
 
 import { db } from "@/db";
@@ -17,6 +17,11 @@ export type EventRow = typeof events.$inferSelect & {
 
 // Drafts only appear in the organizer dashboard.
 const published = eq(events.isPublished, true);
+
+// Listings only show events that haven't started. Past events keep their page,
+// so shared links and old registrations still work. A function, so the time is
+// read per query.
+const upcoming = () => and(published, gt(events.startsAt, new Date()));
 
 // Map a DB row to the shape the UI components expect.
 export function toRunEvent(row: EventRow): RunEvent {
@@ -52,7 +57,7 @@ export function toRunEvent(row: EventRow): RunEvent {
 
 export async function getEvents() {
   const rows = await db.query.events.findMany({
-    where: published,
+    where: upcoming(),
     with: withRaces,
     orderBy: [asc(events.startsAt)],
   });
@@ -60,7 +65,7 @@ export async function getEvents() {
 }
 
 // Free-text search across the fields a runner would type: name, place,
-// organiser or category. An empty query returns every event.
+// organiser or category. An empty query returns every upcoming event.
 export async function searchEvents(query: string) {
   const q = query.trim();
   if (!q) return getEvents();
@@ -68,7 +73,7 @@ export async function searchEvents(query: string) {
   const pattern = `%${q.replace(/[\\%_]/g, "\\$&")}%`;
   const rows = await db.query.events.findMany({
     where: and(
-      published,
+      upcoming(),
       or(
         ilike(events.title, pattern),
         ilike(events.venue, pattern),
@@ -117,7 +122,7 @@ export const getCheckoutRace = cache(async (slug: string, raceId: string) => {
 // The flagged event, falling back to the next one on the calendar.
 export async function getFeaturedEvent() {
   const row = await db.query.events.findFirst({
-    where: published,
+    where: upcoming(),
     with: withRaces,
     orderBy: [desc(events.isFeatured), asc(events.startsAt)],
   });
@@ -127,7 +132,7 @@ export async function getFeaturedEvent() {
 // Runs to suggest at the bottom of a detail page: same category first.
 export async function getRelatedEvents(event: RunEvent, count = 4) {
   const rows = await db.query.events.findMany({
-    where: and(ne(events.slug, event.slug), published),
+    where: and(ne(events.slug, event.slug), upcoming()),
     with: withRaces,
     orderBy: [
       desc(sql`${events.category} = ${event.category}`),

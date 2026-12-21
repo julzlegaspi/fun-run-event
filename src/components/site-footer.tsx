@@ -9,16 +9,12 @@ const columns = [
       { label: "Find a run", href: "/events" },
       { label: "Free runs", href: "/events?category=Free" },
       { label: "Kids & family", href: "/events?category=Kids" },
-      { label: "Running clubs", href: "#" },
     ],
   },
   {
     heading: "Organisers",
     links: [
       { label: "Host an event", href: "/#host" },
-      { label: "Pricing", href: "#" },
-      { label: "Race-day check-in", href: "#" },
-      { label: "Resources", href: "#" },
     ],
   },
   {
@@ -69,7 +65,7 @@ export function SiteFooter() {
 
       <div className="border-t border-line">
         <div className="container-page flex flex-col gap-2 py-6 text-xs text-ink-muted sm:flex-row sm:items-center sm:justify-between">
-          <p>© {new Date().getFullYear()} Fun Run. Sample content for demonstration.</p>
+          <p>© {new Date().getFullYear()} Fun Run.</p>
           <p>Photography from Unsplash.</p>
         </div>
       </div>
